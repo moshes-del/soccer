@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golazo Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2FAF4;
+    --surface:#FFFFFF;
+    --pitch-dark:#1B4332;
+    --pitch:#2D6A4F;
+    --lime:#74C69D;
+    --lime-pale:#E4F5EC;
+    --gold:#FFC300;
+    --gold-pale:#FFF3CC;
+    --coral:#FF6B4A;
+    --coral-pale:#FFE3DA;
+    --text:#1B2A22;
+    --text-muted:#5B6B62;
+    --border:#DCEBE1;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:'Nunito',sans-serif;
+    color:var(--text);
+    padding:20px 14px 60px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+  h1,h2,h3,.display{font-family:'Baloo 2',sans-serif;}
+  .app-header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .app-header h1{
+    font-size:24px;font-weight:800;color:var(--pitch-dark);margin:0;
+    display:flex;align-items:center;gap:8px;
+  }
+  .app-header p{margin:2px 0 0;font-size:13px;color:var(--text-muted);font-weight:600;}
+
+  /* Player card */
+  .card{
+    background:linear-gradient(155deg,var(--pitch-dark) 0%,var(--pitch) 65%);
+    border-radius:22px;
+    padding:20px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 8px 24px rgba(27,67,50,0.25);
+  }
+  .card::after{
+    content:"";
+    position:absolute;
+    right:-40px;top:-40px;
+    width:160px;height:160px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.06);
+  }
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1;}
+  .name-row{display:flex;flex-direction:column;gap:4px;}
+  .name-input{
+    background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.35);
+    color:#fff;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;
+    padding:2px 0;width:170px;outline:none;
+  }
+  .name-input:focus{border-bottom-color:var(--gold);}
+  .pos-select{
+    background:rgba(255,255,255,0.15);border:none;color:#fff;font-weight:700;
+    font-size:12px;padding:4px 10px;border-radius:20px;margin-top:4px;width:fit-content;
+  }
+  .rating-badge{
+    background:var(--gold);color:var(--pitch-dark);
+    font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;
+    width:56px;height:56px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+  }
+  .stars{margin:14px 0 6px;font-size:18px;letter-spacing:2px;position:relative;z-index:1;}
+  .lvl-row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;position:relative;z-index:1;}
+  .streak-pill{
+    background:rgba(255,255,255,0.15);padding:3px 10px;border-radius:20px;
+    display:flex;align-items:center;gap:4px;
+  }
+  .xp-bar-track{
+    background:rgba(255,255,255,0.2);border-radius:20px;height:10px;margin-top:10px;
+    position:relative;z-index:1;overflow:hidden;
+  }
+  .xp-bar-fill{
+    background:var(--gold);height:100%;border-radius:20px;
+    transition:width .5s ease;
+  }
+  .xp-label{font-size:11px;opacity:0.85;margin-top:4px;font-weight:700;position:relative;z-index:1;}
+  .stat-chips{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1;}
+  .chip{
+    background:rgba(255,255,255,0.12);border-radius:10px;
+    padding:6px 8px;text-align:center;flex:1;min-width:52px;
+  }
+  .chip b{display:block;font-family:'Baloo 2',sans-serif;font-size:16px;}
+  .chip span{font-size:10px;opacity:0.8;font-weight:700;letter-spacing:0.5px;}
+
+  /* Sections */
+  .section{margin-top:26px;}
+  .section-title{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+  }
+  .section-title h2{font-size:17px;color:var(--pitch-dark);margin:0;font-weight:700;}
+  .section-sub{font-size:12px;color:var(--text-muted);font-weight:700;}
+
+  /* Drills */
+  .drill{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;
+    transition:background .2s;
+  }
+  .drill.done{background:var(--lime-pale);border-color:var(--lime);}
+  .drill-icon{font-size:26px;flex-shrink:0;}
+  .drill-info{flex:1;}
+  .drill-info .t{font-weight:800;font-size:14.5px;}
+  .drill-info .d{font-size:12.5px;color:var(--text-muted);margin-top:2px;}
+  .drill-check{
+    width:34px;height:34px;border-radius:50%;border:2px solid var(--lime);
+    background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-size:16px;cursor:pointer;color:var(--pitch);font-weight:800;
+  }
+  .drill.done .drill-check{background:var(--pitch);color:#fff;border-color:var(--pitch);}
+  .juggle-input{
+    display:flex;align-items:center;gap:6px;margin-top:6px;
+  }
+  .juggle-input input{
+    width:60px;height:30px;border-radius:8px;border:1px solid var(--border);
+    padding:0 8px;font-family:'Nunito';font-weight:700;
+  }
+  .juggle-input button{
+    background:var(--pitch);color:#fff;border:none;border-radius:8px;
+    padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;
+  }
+
+  /* Skill bars */
+  .skillbar-row{margin-bottom:12px;}
+  .skillbar-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;}
+  .skillbar-track{background:var(--border);height:9px;border-radius:8px;overflow:hidden;}
+  .skillbar-fill{height:100%;border-radius:8px;background:var(--pitch);transition:width .5s ease;}
+
+  /* Badges */
+  .badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .badge{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:12px 6px;text-align:center;
+  }
+  .badge.locked{opacity:0.45;}
+  .badge .ic{font-size:24px;}
+  .badge .lbl{font-size:10px;font-weight:800;margin-top:4px;line-height:1.2;color:var(--pitch-dark);}
+
+  /* Week strip */
+  .week-strip{display:flex;gap:6px;}
+  .day-box{
+    flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:8px 0;text-align:center;
+  }
+  .day-box.trained{background:var(--pitch);border-color:var(--pitch);}
+  .day-box .dlbl{font-size:10px;color:var(--text-muted);font-weight:800;}
+  .day-box.trained .dlbl{color:rgba(255,255,255,0.75);}
+  .day-box .dic{font-size:16px;margin-top:2px;}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--pitch-dark);color:#fff;padding:12px 20px;border-radius:30px;
+    font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,0.25);
+    opacity:0;transition:all .3s ease;pointer-events:none;z-index:50;
+    display:flex;align-items:center;gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .footer-note{
+    text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:30px;font-weight:600;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-header">
+    <div>
+      <h1>⚽ Golazo Trainer</h1>
+      <p>Your soccer training buddy</p>
+    </div>
+  </div>
+
+  <!-- Player card -->
+  <div class="card">
+    <div class="card-top">
+      <div class="name-row">
+        <input id="nameInput" class="name-input" maxlength="14" value="Player">
+        <select id="posSelect" class="pos-select">
+          <option value="FWD">Forward</option>
+          <option value="MID">Midfielder</option>
+          <option value="DEF">Defender</option>
+          <option value="GK">Goalkeeper</option>
+        </select>
+      </div>
+      <div class="rating-badge" id="ratingBadge">50</div>
+    </div>
+    <div class="stars" id="starsRow">★★★☆☆</div>
+    <div class="lvl-row">
+      <span id="levelLabel">Level 1</span>
+      <span class="streak-pill">🔥 <span id="streakLabel">0</span> day streak</span>
+    </div>
+    <div class="xp-bar-track"><div class="xp-bar-fill" id="xpFill" style="width:0%"></div></div>
+    <div class="xp-label" id="xpLabel">0 / 100 XP to next level</div>
+    <div class="stat-chips" id="statChips"></div>
+  </div>
+
+  <!-- Today's training -->
+  <div class="section">
+    <div class="section-title">
+      <h2>Today's training</h2>
+      <span class="section-sub" id="todayProgress">0 / 5 done</span>
+    </div>
+    <div id="drillList"></div>
+  </div>
+
+  <!-- Skill progress -->
+  <div class="section">
+    <div class="section-title"><h2>Skill progress</h2></div>
+    <div id="skillBars"></div>
+  </div>
+
+  <!-- Badges -->
+  <div class="section">
+    <div class="section-title"><h2>Badges</h2></div>
+    <div class="badge-grid" id="badgeGrid"></div>
+  </div>
+
+  <!-- Week streak -->
+  <div class="section">
+    <div class="section-title"><h2>This week</h2></div>
+    <div class="week-strip" id="weekStrip"></div>
+  </div>
+
+  <p class="footer-note">Ask a grown-up to help set up cones, a wall, or a small goal. Great training is a little bit every day ⚽</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'golazo-state-v1';
+
+const DRILL_POOL = {
+  dribbling: [
+    {icon:'🔺', title:'Cone weave dribble', desc:'Line up 5 cones. Dribble through and back, 5 times.'},
+    {icon:'🔺', title:'Inside-outside taps', desc:'Tap the ball with the inside then outside of one foot, 20 times, then switch feet.'},
+    {icon:'🔺', title:'Figure 8 dribble', desc:'Set 2 cones a few steps apart. Dribble a figure-8 around them 8 times.'},
+    {icon:'🔺', title:'Change of pace dribble', desc:'Dribble slowly for 5 steps, then sprint 5 steps with the ball. Repeat 6 times.'}
+  ],
+  passing: [
+    {icon:'🧱', title:'Wall passes', desc:'Stand a few steps from a wall. Pass 20 times with each foot.'},
+    {icon:'🧱', title:'One-touch wall pass', desc:'Pass against a wall and hit it back first-touch, 15 times each foot.'},
+    {icon:'🧱', title:'Moving pass', desc:'Jog sideways while passing against a wall, 10 times each direction.'},
+    {icon:'🧱', title:'Long pass practice', desc:'Pass the ball as far and straight as you can to a target, 10 times each foot.'}
+  ],
+  shooting: [
+    {icon:'🥅', title:'Target shots', desc:'Pick a target inside the goal. Take 10 shots at it.'},
+    {icon:'🥅', title:'Corner shots', desc:'Aim for the top corners of the goal. Take 5 shots at each corner.'},
+    {icon:'🥅', title:'First-touch finish', desc:'Toss the ball to yourself, take one touch, then shoot. Do this 10 times.'},
+    {icon:'🥅', title:'Power shots', desc:'Take 10 shots trying to hit the ball as hard and straight as you can.'}
+  ],
+  juggling: [
+    {icon:'🤹', title:'Juggle count', desc:'Keep the ball up with your feet and knees. Count your best streak.', hasInput:true},
+    {icon:'🤹', title:'Thigh juggles', desc:'Juggle using only your thighs. Count your best streak.', hasInput:true},
+    {icon:'🤹', title:'Foot-only juggles', desc:'Juggle using only your feet, no knees. Count your best streak.', hasInput:true}
+  ],
+  fitness: [
+    {icon:'🏃', title:'Speed shuttles', desc:'Sprint 10 steps out and back. Repeat 6 times.'},
+    {icon:'🏃', title:'High knees', desc:'Run in place with high knees for 30 seconds. Rest, then repeat twice more.'},
+    {icon:'🏃', title:'Star jumps', desc:'Do 20 star jumps, rest 20 seconds, repeat 3 times.'},
+    {icon:'🏃', title:'Ball taps sprint', desc:'Tap the ball side to side with your feet fast for 20 seconds. Repeat 4 times.'}
+  ]
+};
+
+function dayIndex(date){
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date - start;
+  return Math.floor(diff / 86400000);
+}
+
+function getTodaysDrills(date = new Date()){
+  const idx = dayIndex(date);
+  return Object.keys(DRILL_POOL).map(category => {
+    const pool = DRILL_POOL[category];
+    const choice = pool[idx % pool.length];
+    return {id: category, ...choice};
+  });
+}
+
+let DRILLS = getTodaysDrills();
+
+const SKILL_LABELS = {dribbling:'Dribbling', passing:'Passing', shooting:'Shooting', juggling:'Juggling', fitness:'Fitness'};
+const CHIP_LABELS = {dribbling:'DRI', passing:'PAS', shooting:'SHO', juggling:'JUG', fitness:'FIT'};
+
+const BADGES = [
+  {id:'first_touch', icon:'⚽', label:'First Touch', check: s => s.totalDone >= 1},
+  {id:'perfect_day', icon:'🌟', label:'Perfect Day', check: s => s.perfectDays >= 1},
+  {id:'on_fire', icon:'🔥', label:'On Fire (3 days)', check: s => s.streak >= 3},
+  {id:'iron_streak', icon:'🛡️', label:'Iron Streak (7 days)', check: s => s.streak >= 7},
+  {id:'cone_king', icon:'👑', label:'Cone King', check: s => s.skillCounts.dribbling >= 20},
+  {id:'wall_wizard', icon:'🧙', label:'Wall Wizard', check: s => s.skillCounts.passing >= 20},
+  {id:'sharpshooter', icon:'🎯', label:'Sharpshooter', check: s => s.skillCounts.shooting >= 20},
+  {id:'juggle_master', icon:'🤾', label:'Juggle Master (25+)', check: s => s.juggleBest >= 25},
+  {id:'speed_demon', icon:'⚡', label:'Speed Demon', check: s => s.skillCounts.fitness >= 20},
+  {id:'level_10', icon:'🏆', label:'Level 10', check: s => levelFromXP(s.totalXP) >= 10}
+];
+
+function todayStr(d = new Date()){
+  return d.toISOString().slice(0,10);
+}
+function levelFromXP(xp){ return Math.floor(xp/100)+1; }
+
+let state = null;
+
+function defaultState(){
+  return {
+    profile:{name:'Player', position:'FWD'},
+    totalXP:0,
+    skillCounts:{dribbling:0,passing:0,shooting:0,juggling:0,fitness:0},
+    juggleBest:0,
+    streak:0,
+    lastCompletedDate:null,
+    history:{},
+    badges:[],
+    totalDone:0,
+    perfectDays:0
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    state = raw ? JSON.parse(raw) : defaultState();
+  }catch(e){
+    state = defaultState();
+  }
+  render();
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error('save failed', e);
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 2400);
+}
+
+function skillLevel(count){
+  return Math.min(99, count*4);
+}
+
+function toggleDrill(drillId, juggleValue){
+  const today = todayStr();
+  if(!state.history[today]) state.history[today] = [];
+  const doneToday = state.history[today];
+  const idx = doneToday.indexOf(drillId);
+
+  if(idx === -1){
+    doneToday.push(drillId);
+    state.totalXP += 15;
+    state.skillCounts[drillId] = (state.skillCounts[drillId]||0) + 1;
+    state.totalDone += 1;
+
+    if(drillId === 'juggling' && juggleValue){
+      const v = parseInt(juggleValue,10) || 0;
+      if(v > state.juggleBest) state.juggleBest = v;
+    }
+
+    if(state.lastCompletedDate !== today){
+      const yesterday = todayStr(new Date(Date.now() - 86400000));
+      if(state.lastCompletedDate === yesterday){
+        state.streak += 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastCompletedDate = today;
+    }
+
+    if(doneToday.length === DRILLS.length){
+      state.perfectDays += 1;
+      showToast('🌟 Perfect day! All drills done!');
+    } else {
+      showToast('+15 XP! Nice work!');
+    }
+  } else {
+    doneToday.splice(idx,1);
+    state.totalXP = Math.max(0, state.totalXP - 15);
+    state.skillCounts[drillId] = Math.max(0, (state.skillCounts[drillId]||0) - 1);
+    state.totalDone = Math.max(0, state.totalDone - 1);
+  }
+
+  checkBadges();
+  saveState();
+  render();
+}
+
+function checkBadges(){
+  BADGES.forEach(b => {
+    if(!state.badges.includes(b.id) && b.check(state)){
+      state.badges.push(b.id);
+      setTimeout(()=> showToast('🏅 Badge unlocked: ' + b.label), 300);
+    }
+  });
+}
+
+function render(){
+  document.getElementById('nameInput').value = state.profile.name;
+  document.getElementById('posSelect').value = state.profile.position;
+
+  const level = levelFromXP(state.totalXP);
+  const xpIntoLevel = state.totalXP % 100;
+  document.getElementById('levelLabel').textContent = 'Level ' + level;
+  document.getElementById('streakLabel').textContent = state.streak;
+  document.getElementById('xpFill').style.width = xpIntoLevel + '%';
+  document.getElementById('xpLabel').textContent = xpIntoLevel + ' / 100 XP to next level';
+
+  const fullStars = Math.min(5, Math.floor(level/2)+1);
+  document.getElementById('starsRow').textContent = '★'.repeat(fullStars) + '☆'.repeat(5-fullStars);
+
+  const skillVals = Object.keys(state.skillCounts).map(k => skillLevel(state.skillCounts[k]));
+  const overall = Math.round(skillVals.reduce((a,b)=>a+b,0)/skillVals.length) || 1;
+  document.getElementById('ratingBadge').textContent = overall;
+
+  const chipsEl = document.getElementById('statChips');
+  chipsEl.innerHTML = '';
+  Object.keys(state.skillCounts).forEach(k => {
+    const val = skillLevel(state.skillCounts[k]);
+    chipsEl.innerHTML += `<div class="chip"><b>${val}</b><span>${CHIP_LABELS[k]}</span></div>`;
+  });
+
+  const today = todayStr();
+  const doneToday = state.history[today] || [];
+  document.getElementById('todayProgress').textContent = doneToday.length + ' / ' + DRILLS.length + ' done';
+
+  const drillListEl = document.getElementById('drillList');
+  drillListEl.innerHTML = '';
+  DRILLS.forEach(d => {
+    const isDone = doneToday.includes(d.id);
+    const row = document.createElement('div');
+    row.className = 'drill' + (isDone ? ' done' : '');
+    row.innerHTML = `
+      <div class="drill-icon">${d.icon}</div>
+      <div class="drill-info">
+        <div class="t">${d.title}</div>
+        <div class="d">${d.desc}</div>
+        ${d.hasInput && !isDone ? `<div class="juggle-input"><input type="number" min="0" id="juggleField" placeholder="0"><button type="button" id="juggleSubmit">Log it</button></div>` : ''}
+      </div>
+      <div class="drill-check" data-id="${d.id}">${isDone ? '✓' : ''}</div>
+    `;
+    drillListEl.appendChild(row);
+  });
+
+  drillListEl.querySelectorAll('.drill-check').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.getAttribute('data-id');
+      const drillDef = DRILLS.find(d=>d.id===id);
+      const doneNow = (state.history[today]||[]).includes(id);
+      if(drillDef.hasInput && !doneNow){
+        const field = document.getElementById('juggleField');
+        toggleDrill(id, field ? field.value : null);
+      } else {
+        toggleDrill(id);
+      }
+    });
+  });
+  const juggleSubmit = document.getElementById('juggleSubmit');
+  if(juggleSubmit){
+    juggleSubmit.addEventListener('click', () => {
+      const field = document.getElementById('juggleField');
+      toggleDrill('juggling', field.value);
+    });
+  }
+
+  const skillBarsEl = document.getElementById('skillBars');
+  skillBarsEl.innerHTML = '';
+  Object.keys(state.skillCounts).forEach(k => {
+    const val = skillLevel(state.skillCounts[k]);
+    skillBarsEl.innerHTML += `
+      <div class="skillbar-row">
+        <div class="skillbar-top"><span>${SKILL_LABELS[k]}</span><span>${val}</span></div>
+        <div class="skillbar-track"><div class="skillbar-fill" style="width:${val}%"></div></div>
+      </div>`;
+  });
+
+  const badgeGridEl = document.getElementById('badgeGrid');
+  badgeGridEl.innerHTML = '';
+  BADGES.forEach(b => {
+    const unlocked = state.badges.includes(b.id);
+    badgeGridEl.innerHTML += `
+      <div class="badge${unlocked ? '' : ' locked'}">
+        <div class="ic">${unlocked ? b.icon : '🔒'}</div>
+        <div class="lbl">${b.label}</div>
+      </div>`;
+  });
+
+  const weekStripEl = document.getElementById('weekStrip');
+  weekStripEl.innerHTML = '';
+  const now = new Date();
+  const dayOfWeek = (now.getDay() + 6) % 7; // Monday = 0
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - dayOfWeek);
+  const dayLabels = ['M','T','W','T','F','S','S'];
+  for(let i=0;i<7;i++){
+    const d = new Date(monday);
+    d.setDate(monday.getDate()+i);
+    const ds = todayStr(d);
+    const trained = !!(state.history[ds] && state.history[ds].length>0);
+    weekStripEl.innerHTML += `
+      <div class="day-box${trained ? ' trained' : ''}">
+        <div class="dlbl">${dayLabels[i]}</div>
+        <div class="dic">${trained ? '⚽' : '·'}</div>
+      </div>`;
+  }
+}
+
+document.getElementById('nameInput').addEventListener('change', e => {
+  state.profile.name = e.target.value || 'Player';
+  saveState();
+});
+document.getElementById('posSelect').addEventListener('change', e => {
+  state.profile.position = e.target.value;
+  saveState();
+});
+
+loadState();
+</script>
+</body>
+</html>
